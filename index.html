@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Stéphane Deblois — Data Systems, Written Plainly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --surface2:#F1F2EE;
+  --ink:#18211D; --ink2:#4C5A53; --ink3:#7A8780;
+  --line:#DFE3DC; --line2:#CBD2C9;
+  --accent:#0E6B5E; --accent-ink:#0A4F45; --accent-soft:#E3EFEA;
+  --amber:#9A5B00; --amber-soft:#FBF0DA;
+  --code-bg:#14201C; --code-ink:#D9E8E1;
+  --shadow:0 1px 2px rgba(24,33,29,.05), 0 8px 28px rgba(24,33,29,.06);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0F1311; --surface:#171C19; --surface2:#1E2420;
+    --ink:#EDEBE4; --ink2:#A9B4AD; --ink3:#7E8A83;
+    --line:#2A332D; --line2:#39443D;
+    --accent:#5EC8B4; --accent-ink:#8FDCCB; --accent-soft:#1C2E29;
+    --amber:#E8B34B; --amber-soft:#2E2716;
+    --code-bg:#0A0E0C; --code-ink:#CFE3DA;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font-family:"IBM Plex Serif",serif;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.brand span{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+nav.main{display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 12px;border-radius:8px}
+nav.main a:hover{background:var(--surface2);color:var(--ink)}
+.preview-pill{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--amber-soft);color:var(--amber);border:1px solid color-mix(in srgb, var(--amber) 30%, transparent);padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+/* Hero */
+.hero{padding:56px 0 8px}
+.hero h1{font-family:"IBM Plex Serif",serif;font-size:clamp(34px,5.4vw,54px);line-height:1.08;font-weight:700;letter-spacing:-.015em;margin:0 0 16px;max-width:16ch}
+.hero h1 em{font-style:italic;color:var(--accent-ink)}
+.hero p.lede{font-size:19px;line-height:1.55;color:var(--ink2);max-width:62ch;margin:0 0 22px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.hero-meta b{color:var(--ink);font-weight:600}
+
+/* Layers diagram */
+.layers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 6px}
+.layer{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;box-shadow:var(--shadow)}
+.layer .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--accent-ink);letter-spacing:.06em}
+.layer h4{margin:4px 0 4px;font-size:15px;font-weight:600}
+.layer p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.45}
+@media(max-width:760px){.layers{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.layers{grid-template-columns:1fr}}
+
+/* Featured */
+.featured{margin:34px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;display:grid;grid-template-columns:1.5fr 1fr;gap:28px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.featured:hover{border-color:var(--line2)}
+.featured .kicker{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px}
+.featured h2{font-family:"IBM Plex Serif",serif;font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+.featured p{color:var(--ink2);margin:0 0 14px;font-size:16px}
+.featured-side{border-left:1px solid var(--line);padding-left:24px}
+.featured-side h5{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-family:"IBM Plex Mono",monospace;font-weight:500}
+.featured-side ul{margin:0;padding:0;list-style:none}
+.featured-side li{font-size:14.5px;padding:7px 0;border-bottom:1px dashed var(--line);color:var(--ink2)}
+.featured-side li:last-child{border-bottom:none}
+@media(max-width:760px){.featured{grid-template-columns:1fr}.featured-side{border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:18px}}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:38px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:2px 14px;min-width:220px}
+.searchbox input{border:none;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;outline:none;width:100%;min-height:2.1rem}
+.count-line{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink3);margin:10px 2px 0}
+
+/* Article list */
+.list{display:flex;flex-direction:column;margin-top:8px}
+.row{display:grid;grid-template-columns:104px 1fr auto;gap:20px;padding:22px 6px;border-bottom:1px solid var(--line);cursor:pointer;background:transparent;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;font:inherit;color:inherit;align-items:start}
+.row:hover{background:var(--surface)}
+.row .date{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink3);padding-top:5px;white-space:nowrap}
+.row h3{font-family:"IBM Plex Serif",serif;font-size:21px;line-height:1.25;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.row p{margin:0;color:var(--ink2);font-size:15px;line-height:1.55;max-width:62ch}
+.row .meta{display:flex;gap:8px;align-items:center;padding-top:4px}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent-ink);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.badge-new{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;background:var(--amber-soft);color:var(--amber);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.readtime{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink3);white-space:nowrap}
+@media(max-width:640px){.row{grid-template-columns:1fr;gap:6px}.row .meta{order:-1}}
+.empty{padding:40px 0;text-align:center;color:var(--ink2)}
+
+/* Sections */
+section.block{padding:52px 0 8px}
+section.block h2.sec{font-family:"IBM Plex Serif",serif;font-size:28px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+section.block p.sub{color:var(--ink2);margin:0 0 22px;max-width:64ch}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.res{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.res:hover{border-color:var(--line2)}
+.res b{font-size:15px;font-weight:600}
+.res span{font-size:13.5px;color:var(--ink2)}
+@media(max-width:760px){.res-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.res-grid{grid-template-columns:1fr}}
+.about-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow)}
+.about-card p{color:var(--ink2);margin:0 0 12px;max-width:68ch}
+.about-card p:last-child{margin-bottom:0}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--ink3);font-size:14px}
+footer .frow{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+footer a{color:var(--ink2)}
+
+/* Article view */
+#articleView{display:none}
+.backbtn{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line2);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;margin:26px 0 8px}
+article.post{max-width:720px;margin:0 auto;padding-bottom:20px}
+article.post .p-kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+article.post h1{font-family:"IBM Plex Serif",serif;font-size:clamp(30px,4.6vw,42px);line-height:1.12;font-weight:700;letter-spacing:-.015em;margin:0 0 12px}
+article.post .p-meta{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px}
+article.post .body{font-family:"IBM Plex Serif",serif;font-size:18.5px;line-height:1.72;color:var(--ink)}
+article.post .body p{margin:0 0 1.15em}
+article.post .body h2{font-family:"IBM Plex Sans",sans-serif;font-size:21px;font-weight:700;letter-spacing:-.01em;margin:1.7em 0 .55em;line-height:1.3}
+article.post .body h3{font-family:"IBM Plex Sans",sans-serif;font-size:17.5px;font-weight:600;margin:1.5em 0 .45em}
+article.post .body ul,article.post .body ol{margin:0 0 1.15em;padding-left:1.3em}
+article.post .body li{margin-bottom:.4em}
+article.post .body code{font-family:"IBM Plex Mono",monospace;font-size:.86em;background:var(--surface2);padding:.12em .38em;border-radius:5px}
+article.post .body pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.8px;line-height:1.6;margin:0 0 1.3em}
+article.post .body pre code{background:transparent;padding:0;font-size:inherit;color:inherit}
+article.post .body blockquote{margin:0 0 1.2em;padding:4px 0 4px 18px;border-left:3px solid var(--accent);color:var(--ink2);font-style:italic}
+.note2026{background:var(--amber-soft);border:1px solid color-mix(in srgb, var(--amber) 28%, transparent);border-radius:10px;padding:16px 18px;margin:0 0 1.4em;font-family:"IBM Plex Sans",sans-serif;font-size:15.5px;line-height:1.6}
+.note2026 b{display:block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.checklist{list-style:none !important;padding-left:0 !important}
+.checklist li{position:relative;padding-left:30px;margin-bottom:.65em !important}
+.checklist li::before{content:"";position:absolute;left:0;top:.32em;width:15px;height:15px;border:1.5px solid var(--accent);border-radius:4px}
+.orig-link{font-family:"IBM Plex Sans",sans-serif;font-size:14.5px;background:var(--surface2);border-radius:10px;padding:12px 16px;margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;max-width:720px;margin:26px auto 0;padding-top:20px;border-top:1px solid var(--line)}
+.pager button{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:12px 16px;font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);cursor:pointer;max-width:48%;text-align:left}
+.pager button span{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:3px}
+.pager button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#" id="brandHome"><b>Stéphane Deblois</b><span>Data Systems</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="#writing" data-nav>Writing</a>
+      <a href="#resources" data-nav>Resources</a>
+      <a href="#about" data-nav>About</a>
+      <span class="preview-pill">Redesign preview</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="homeView">
+  <div class="hero">
+    <h1>Data systems, <em>written plainly.</em></h1>
+    <p class="lede">Notes on analytics, data warehousing, and lean data engineering — the patterns that survive contact with real projects: keep the raw data forever, let tests be the documentation, and build only what users actually need.</p>
+    <div class="hero-meta">
+      <span><b>15</b> essays</span>
+      <span>Archive <b>2016 – 2020</b></span>
+      <span>Returning <b>2026</b></span>
+      <span>Focus <b>Analytics · Warehousing · Lean</b></span>
+    </div>
+    <div class="layers" aria-label="The four layers referenced throughout the essays">
+      <div class="layer"><span class="n">01 · INGEST</span><h4>Ingestion</h4><p>Raw data, archived forever, exactly as received. Nothing transformed, nothing deleted.</p></div>
+      <div class="layer"><span class="n">02 · INTEGRATE</span><h4>Integration</h4><p>Cleaned and modeled around the business — independent of any one report or tool.</p></div>
+      <div class="layer"><span class="n">03 · CURATE</span><h4>Curation</h4><p>Shaped for a specific audience or application, without forking the truth.</p></div>
+      <div class="layer"><span class="n">04 · PRESENT</span><h4>Presentation</h4><p>Where people and applications query. Fast, boring, and easy to replace.</p></div>
+    </div>
+  </div>
+
+  <button class="featured" id="featuredCard" type="button" aria-label="Read the featured essay">
+    <div>
+      <p class="kicker">Featured · Latest essay · Jun 24, 2020</p>
+      <h2>A Data Project Checklist</h2>
+      <p>Nineteen questions to ask before you call a BI system done — from automated tests and immutable pipelines to the only metric that finally matters: are the users happy?</p>
+      <span class="tag">Lean &amp; Process</span>&nbsp; <span class="readtime">6 min read</span>
+    </div>
+    <div class="featured-side">
+      <h5>Inside the checklist</h5>
+      <ul>
+        <li>Tests as living documentation</li>
+        <li>Four layers, kept honest</li>
+        <li>Bi-temporality, handled on purpose</li>
+        <li>No delete, no update — just insert</li>
+      </ul>
+    </div>
+  </button>
+
+  <div class="controls" id="writing">
+    <div class="chips" role="group" aria-label="Filter essays by topic" id="chips"></div>
+    <label class="searchbox">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" id="search" placeholder="Search essays…" aria-label="Search essays">
+    </label>
+  </div>
+  <p class="count-line" id="countLine"></p>
+  <div class="list" id="list" role="list"></div>
+  <div class="empty" id="emptyState" hidden>No essays match that search. Try a shorter term — “model”, “spark”, “lean”.</div>
+
+  <section class="block" id="resources">
+    <h2 class="sec">Resources</h2>
+    <p class="sub">The small toolbox linked from the original site — the editors and scratchpads that earn their keep on data projects.</p>
+    <div class="res-grid" id="resGrid"></div>
+  </section>
+
+  <section class="block" id="about">
+    <h2 class="sec">About</h2>
+    <div class="about-card">
+      <p>Stéphane Deblois writes about analytics, data warehousing, and project management, with a bias for lean methods: document just enough, automate the repetitive parts, and let working software settle arguments.</p>
+      <p>The archive runs from 2016 to 2020 — a short history of data modeling, the case for a persistent staging area, Lambda architecture, and a long-running argument for test-driven ETL. The essays are being refreshed for 2026: the evergreen ones polished, the dated ones rewritten.</p>
+      <p>Find Stéphane on <a href="https://www.linkedin.com" target="_blank" rel="noopener">LinkedIn</a> and <a href="https://x.com" target="_blank" rel="noopener">X</a>, or read the original site at <a href="https://stefdeblois.github.io/" target="_blank" rel="noopener">stefdeblois.github.io</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="frow">
+      <span>© 2016–2026 Stéphane Deblois · Analytics, Data Warehousing, and Project Management</span>
+      <span><a href="https://stefdeblois.github.io/" target="_blank" rel="noopener">Original site</a> · <a href="https://www.linkedin.com" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://x.com" target="_blank" rel="noopener">X</a></span>
+    </div>
+  </footer>
+</main>
+
+<main class="wrap" id="articleView" aria-live="polite">
+  <button class="backbtn" id="backBtn" type="button">← All essays</button>
+  <article class="post">
+    <div class="p-kicker" id="pKicker"></div>
+    <h1 id="pTitle"></h1>
+    <div class="p-meta" id="pMeta"></div>
+    <div class="body" id="pBody"></div>
+    <div class="orig-link" id="pOrig"></div>
+  </article>
+  <div class="pager">
+    <button id="prevBtn" type="button"><span>← Newer</span><b id="prevTitle"></b></button>
+    <button id="nextBtn" type="button" style="text-align:right"><span>Older →</span><b id="nextTitle"></b></button>
+  </div>
+  <div style="height:48px"></div>
+</main>
+<script>
+var CATS = ["All","Architecture","Modeling","Lean & Process","PySpark & Code"];
+var POSTS = [
+{
+ id:"checklist", title:"A Data Project Checklist", date:"2020-06-24", dateLabel:"Jun 24, 2020", cat:"Lean & Process", mins:6,
+ excerpt:"Nineteen questions to ask before you call a BI system done — tests as documentation, four honest layers, immutable pipelines, and user happiness over technical prowess.",
+ orig:"https://stefdeblois.github.io/posts/2020-06-24-my-bi-project-checklist.html",
+ body:'<p>Once in a while I dump my brain into a list of high-level principles. This is the checklist I keep coming back to when developing data pipelines for business intelligence. None of these questions is hard to answer. All of them are easy to skip — and expensive to skip.</p>'
+ +'<h2>The checklist</h2><ul class="checklist">'
+ +'<li><strong>Do you have automated tests for your transformations?</strong> A good way to document transformation specifications is a library of automated tests that show, with examples, what each transformation should do. The tests are used during development (TDD), re-executed in future development (regression), and become the living documentation of your BI system.</li>'
+ +'<li><strong>Do you have an ingestion layer?</strong> A place where raw data is archived, forever, unchanged — so you can recompute everything downstream.</li>'
+ +'<li><strong>Do you have an integration layer?</strong> Where data is cleaned, organized, and integrated independently of presentation requirements, usually supported by a data model of the business.</li>'
+ +'<li><strong>Do you have a curation layer?</strong> Where data is customized and organized for the specific needs of applications and groups of users.</li>'
+ +'<li><strong>Do you have a presentation layer?</strong> Where applications and users execute queries and get the data they are looking for.</li>'
+ +'<li><strong>Do you have someone assigned to each user group?</strong> Do your users know who to talk to for new features and datasets?</li>'
+ +'<li><strong>Do you automate as many tasks as possible?</strong> Is the system performing administrative tasks automatically wherever it can?</li>'
+ +'<li><strong>Do you generate as much code as possible?</strong> Repetitive code should be generated and executed automatically, not hand-maintained.</li>'
+ +'<li><strong>Do you build alerts as reports?</strong> Alerts should be just another report, from the same source as the regular reports.</li>'
+ +'<li><strong>Do you value user happiness over technical prowess?</strong> Without happy users, the system you are building is worthless, no matter how clever it is.</li>'
+ +'<li><strong>Do you use a release backlog?</strong> Short iterations. No estimates far into the future — just enough estimation for the next two releases.</li>'
+ +'<li><strong>Do you let the architecture emerge?</strong> No amount of meetings and brainstorming will make the perfect solution emerge. Prototyping and testing ideas makes things happen much faster.</li>'
+ +'<li><strong>Do the developers talk directly to the users?</strong> Or are you playing the telephone game by inserting business analysts between the data developer and the data consumer?</li>'
+ +'<li><strong>Do you build an immutable process?</strong> No delete, no update — just insert and overwrite.</li>'
+ +'<li><strong>Do you keep projects isolated unless they share something?</strong> The dream of a fully shared toolset across all data products is noble, but you also want to read your pipeline code like a book. It is about balancing maintainability and complexity.</li>'
+ +'<li><strong>Does your code avoid the balloon effect?</strong> Like unpartitioned enormous folders of thousands of small files.</li>'
+ +'<li><strong>Do you handle bi-temporality — and more?</strong> For each event, knowing when it really happened (event time) versus when it was extracted and loaded (extract time).</li>'
+ +'<li><strong>Are you respecting your architecture?</strong> Vendors tend to throw your layers away to paint you into a corner.</li>'
+ +'<li><strong>Are you making DevOps complicated for no reason?</strong> Doing something manually is not a sin if it keeps things simple and clear.</li>'
+ +'</ul>'
+ +'<div class="note2026"><b>2026 note</b>The layers now have fashionable names — bronze, silver, gold; raw, conformed, curated — and the tooling changed completely. The questions did not. If anything, “do your developers talk directly to users?” matters more in an era of self-serve dashboards and AI-generated queries, where it is easier than ever to build the wrong thing very quickly.</div>'
+},
+{
+ id:"hierarchy", title:"How to Aggregate a Variable-Depth Hierarchy?", date:"2019-11-06", dateLabel:"Nov 6, 2019", cat:"PySpark & Code", mins:7,
+ excerpt:"Rolling up sales through an org chart of uneven depth is awkward with plain joins. Assign each node a left and right key once, and every rollup becomes a single range query.",
+ orig:"https://stefdeblois.github.io/posts/2019-11-06-aggregate-a-variable-depth-hierarchy.html",
+ body:'<p>Say you have a variable-depth employee hierarchy in a sales organization, and each employee sold $100 of product. How do you aggregate the sales of each employee <em>and all of their subordinates</em>, when some branches are two levels deep and others are five?</p>'
+ +'<p>One elegant answer is the nested-set trick: crawl the hierarchy once and assign a <strong>left key (L)</strong> and a <strong>right key (R)</strong> to each employee. After that, the subordinates of any employee are exactly the rows whose L falls between that employee\u2019s L and R — himself included. John\u2019s team, for example, is every member with an L key between 2 and 9, and John\u2019s total is $400.</p>'
+ +'<h2>Build it in PySpark</h2><p>Start with the hierarchy as a DataFrame:</p>'
+ +'<pre><code>mydata = [("K1","Keith",100,None), ("P1","Paul",100,"K1"),\n          ("J1","John",100,"K1"),  ("M1","Mike",100,"J1"),\n          ("R1","Ringo",100,"J1"), ("G1","Georges",100,"R1")]\nmyschema = ["emp_id","emp_name","emp_sales","boss_id"]\ndf_employees = spark.createDataFrame(mydata, schema=myschema)</code></pre>'
+ +'<p>A recursive walk assigns the keys: increment a counter on the way in (that is L), recurse into the children, then increment again on the way out (that is R). The result:</p>'
+ +'<pre><code>+------+--------+---------+-------+-----+-----+\n|emp_id|emp_name|emp_sales|boss_id|l_key|r_key|\n+------+--------+---------+-------+-----+-----+\n| K1   | Keith  | 100     | null  | 1   | 12  |\n| J1   | John   | 100     | K1    | 4   | 11  |\n| G1   | Georges| 100     | R1    | 8   | 9   |\n+------+--------+---------+-------+-----+-----+</code></pre>'
+ +'<p>And now the rollup is one plain SQL query — no recursion at query time:</p>'
+ +'<pre><code>select t1.emp_id, t1.emp_name, sum(t2.emp_sales) as total_sales\n  from df_employees_lr t1\n  join df_employees_lr t2\n    on t2.l_key &gt;= t1.l_key and t2.l_key &lt;= t1.r_key\n group by t1.emp_id, t1.emp_name</code></pre>'
+ +'<p>Keith totals $600, John $400, Ringo $200, and every leaf $100 — each subtree summed with a single self-join.</p>'
+ +'<div class="note2026"><b>2026 note</b>Modern SQL dialects and engines (DuckDB, Snowflake, BigQuery, Spark SQL) all support recursive CTEs now, which is the right tool for one-off exploration. The nested-set approach still wins when the hierarchy is queried constantly and changes rarely: pay the crawl once, then every aggregation is a fast range scan.</div>'
+},
+{
+ id:"missing-history", title:"How to Fill the Missing History?", date:"2019-10-01", dateLabel:"Oct 1, 2019", cat:"Architecture", mins:5,
+ excerpt:"Sources overwrite, delete, and forget. When the history you need was never kept, you reconstruct it — from logs, snapshots, and the raw archive you were disciplined enough to keep.",
+ orig:"https://stefdeblois.github.io/posts/2019-10-01-how-to-fill-the-missing-history.html",
+ body:'<p>Sooner or later every data team meets the same request: “Can we see how this looked last March?” — for a source system that only keeps the current state. The history was never stored. Now you have to manufacture it, honestly, and label what is reconstructed versus what was observed.</p>'
+ +'<h2>Where missing history hides</h2>'
+ +'<ul><li><strong>The raw archive.</strong> If you kept an immutable ingestion layer, every load you ever received is still there. Replaying those loads in order rebuilds a surprisingly complete timeline.</li>'
+ +'<li><strong>Change logs and audit tables.</strong> Many operational systems quietly record who changed what, and when. Boring, incomplete — and often the only contemporaneous evidence you have.</li>'
+ +'<li><strong>Downstream copies.</strong> Old reports, extracts, and emailed spreadsheets are snapshots in disguise. Each one pins a value at a point in time.</li>'
+ +'<li><strong>Effective-dated neighbors.</strong> When a related entity does keep history, its change dates often bound the window in which your missing value must have changed.</li></ul>'
+ +'<h2>Rules for honest reconstruction</h2>'
+ +'<p>Rebuild with bi-temporal discipline: record both when something was true in the business (event time) and when you learned it (load time). Mark reconstructed rows as reconstructed, keep the method in the pipeline code — ideally as tests — and never silently overwrite a gap with a guess. A clearly labeled approximation beats a confident fabrication, every time.</p>'
+ +'<div class="note2026"><b>2026 note</b>Table formats with time travel (Delta Lake, Iceberg, Hudi) and warehouse snapshots have made “what did it look like then?” a built-in feature — for data that lands in your lakehouse. The lesson of this essay survives intact: time travel only reaches back to the day you started keeping everything. Start today.</div>'
+},
+{
+ id:"roles-processes", title:"Data, Roles & Processes", date:"2019-05-22", dateLabel:"May 22, 2019", cat:"Lean & Process", mins:5,
+ excerpt:"Data systems fail socially before they fail technically. Who owns a dataset, who can change it, and who answers when it breaks — the roles matter as much as the pipelines.",
+ orig:"https://stefdeblois.github.io/posts/2019-05-22-data-roles-and-processes.html",
+ body:'<p>A data platform is not just pipelines and tables. It is a set of agreements between people: who produces data, who is accountable for its quality, who may change its meaning, and who gets paged — politely or otherwise — when it is wrong.</p>'
+ +'<h2>The roles that cannot be left implicit</h2>'
+ +'<ul><li><strong>Data producer.</strong> The team or system that creates the data. They know what the fields meant on the day they were written.</li>'
+ +'<li><strong>Data owner.</strong> A named person accountable for a dataset\u2019s fitness: definitions, access, and retention. “The warehouse team” is not a name.</li>'
+ +'<li><strong>Data engineer.</strong> Builds and runs the pipelines; owns the mechanics, not the meaning.</li>'
+ +'<li><strong>Data consumer.</strong> Analysts, applications, and executives whose decisions ride on the data — and who must have a direct line back to the people above.</li></ul>'
+ +'<h2>Processes worth writing down</h2>'
+ +'<p>Keep the list short: how a new dataset gets onboarded, how a breaking change is announced and versioned, how an incident is declared and reviewed, and how access is granted and revoked. Four one-page processes, actually followed, beat a forty-page governance framework that nobody opens.</p>'
+ +'<p>The test of any role or process is simple: when something breaks at 4 p.m. on a Friday, does everyone know whose move it is? If yes, your organization design is working. If not, no tool purchase will fix it.</p>'
+ +'<div class="note2026"><b>2026 note</b>The industry has since productized much of this — data contracts, data products, mesh architectures. The vocabulary is new; the substance is this essay. A contract is just the producer/consumer agreement above, written down and enforced by tests.</div>'
+},
+{
+ id:"systems-development", title:"Data Systems Development", date:"2019-02-15", dateLabel:"Feb 15, 2019", cat:"Lean & Process", mins:6,
+ excerpt:"Developing a data system is software development — with version control, tests, small releases, and refactoring. Treating it as “just SQL scripts” is how warehouses become unchangeable.",
+ orig:"https://stefdeblois.github.io/posts/2019-02-15-data-systems-development.html",
+ body:'<p>Data systems are software. That sentence sounds obvious, yet a remarkable number of warehouses are still built as a pile of scheduled scripts, edited in production, with no tests and no history. This essay is the case for developing data systems with the same discipline we expect from any other codebase.</p>'
+ +'<h2>The practices that transfer</h2>'
+ +'<ul><li><strong>Everything in version control.</strong> Transformations, schemas, schedules, infrastructure — if it is not in the repo, it does not exist.</li>'
+ +'<li><strong>Test-driven ETL.</strong> Write the test from a real example first; let the test specify the transformation. Tests become the documentation that cannot drift.</li>'
+ +'<li><strong>Small, frequent releases.</strong> Short iterations with a release backlog, estimated just far enough ahead to stay honest.</li>'
+ +'<li><strong>Environments and automation.</strong> Dev, test, and production built by the same automated process, from the same code.</li>'
+ +'<li><strong>Refactoring as routine.</strong> Because you can rebuild everything from the raw archive, you can restructure without fear.</li></ul>'
+ +'<blockquote>The deliverable is working software. Diagrams, models, and documents earn their place only by making the software better or the conversation clearer.</blockquote>'
+ +'<div class="note2026"><b>2026 note</b>dbt, CI checks on pull requests, and declarative pipelines have made this the mainstream way to build analytics — which is gratifying, because in 2019 it still needed arguing. The frontier has moved to the same discipline for ML features and AI data pipelines, where “it worked in the notebook” is the new “it worked on my laptop.”</div>'
+},
+{
+ id:"pocket-guide", title:"PySpark Pocket Guide", date:"2018-11-11", dateLabel:"Nov 11, 2018", cat:"PySpark & Code", mins:9,
+ excerpt:"The everyday DataFrame moves in one place: create, add, rename, filter, sort, dedupe. Small examples, copy-paste ready — the reference I kept open while working.",
+ orig:"https://stefdeblois.github.io/posts/2018-11-11-pyspark-pocket-guide.html",
+ body:'<p>A pocket reference for the DataFrame operations I used daily. Every example is small enough to run in a notebook and adapt in place.</p>'
+ +'<h2>Create a DataFrame from a list</h2>'
+ +'<pre><code>myschema = ["customer_id", "customer_name"]\nmydata = [(101,"Andre"), (202,"Katy"), (303,"Robert")]\ndfCustomer = spark.createDataFrame(mydata, schema=myschema)\ndfCustomer.show()\n# +-----------+-------------+\n# |customer_id|customer_name|\n# |        101|        Andre|\n# |        202|         Katy|\n# |        303|       Robert|</code></pre>'
+ +'<h2>Read a CSV</h2>'
+ +'<pre><code>dfSingers = spark.read.csv("singers.csv", header=True)\ndfSingers.show()</code></pre>'
+ +'<h2>Add and derive columns</h2>'
+ +'<pre><code>from pyspark.sql.functions import col, lit, concat\n\ndfSingers = dfSingers \\\n  .withColumn("Fullname", concat(col("Firstname"), lit(" "), col("Lastname"))) \\\n  .withColumn("Decade", lit("60s")) \\\n  .withColumn("Style", lit("Rock n Roll"))</code></pre>'
+ +'<h2>Clean, rename, drop, select</h2>'
+ +'<pre><code>from pyspark.sql.functions import upper, ltrim\n\ndfSingers = dfSingers \\\n  .withColumn("Firstname", ltrim(col("Firstname"))) \\\n  .withColumn("Lastname", ltrim(upper(col("Lastname")))) \\\n  .withColumnRenamed("name1", "Firstname") \\\n  .drop("Firstname") \\\n  .select("Firstname", "Cityname")</code></pre>'
+ +'<h2>Filter and sort</h2>'
+ +'<pre><code>df1 = dfSingers.filter("Cityname = \'Liverpool\' and Firstname = \'John\'")\ndf1 = dfSingers.where("Cityname = \'Liverpool\'")          # same as filter\ndf1 = dfSingers.filter("Lastname like \'L%\'")\ndf1 = dfSingers.sort("Lastname", "Firstname")\ndf1 = dfSingers.select("Cityname").distinct()</code></pre>'
+ +'<div class="note2026"><b>2026 note</b>The API has aged well — everything above still runs. What changed around it: Spark Connect, the Pandas API on Spark, and strict-mode typing make notebooks more forgiving, and most teams now reach for these same verbs through SQL or dbt models. The pocket guide remains what it was: the twenty percent of the API that does eighty percent of the work.</div>'
+},
+{
+ id:"systems-modeling", title:"Data Systems Modeling", date:"2018-02-15", dateLabel:"Feb 15, 2018", cat:"Modeling", mins:6,
+ excerpt:"Three models, three audiences: a business model to talk, an integration model to last, and a dimensional model to serve. Confusing them is where most modeling pain begins.",
+ orig:"https://stefdeblois.github.io/posts/2018-02-15-data-systems-modeling.html",
+ body:'<p>“The data model” is usually three different models wearing one name, and most modeling arguments are really arguments about which one we are looking at.</p>'
+ +'<h2>1. The business model — for talking</h2><p>The main entities and their relationships, at the level end-users recognize. No attributes, no keys, no technology. Its job is communication: if the business cannot read it, it has failed, however correct it is.</p>'
+ +'<h2>2. The integration model — for lasting</h2><p>Where data from many sources is reconciled into one version of the business, independent of any report. This is the model built to survive reorganizations, new tools, and new questions — hyper-normalized or vault-style if history and auditability matter.</p>'
+ +'<h2>3. The dimensional model — for serving</h2><p>Facts and dimensions shaped for a specific audience and workload. Denormalized on purpose, optimized for questions people actually ask. It is a presentation decision, not the system of record — which is exactly why it can be rebuilt, reshaped, or thrown away without grief.</p>'
+ +'<blockquote>Start with the conversation, integrate for the long term, and serve without sentimentality. Keep the three models distinct and each one stays simple.</blockquote>'
+ +'<div class="note2026"><b>2026 note</b>Semantic layers and metrics stores are the dimensional model\u2019s descendants — definitions served consistently to dashboards and, now, to AI assistants. The three-audience split still predicts where projects go wrong: teams that serve directly from the integration model get slow dashboards; teams that integrate inside the serving model get a new truth per report.</div>'
+},
+{
+ id:"lean-decision-support", title:"How to Develop Lean Decision Support Systems?", date:"2017-12-22", dateLabel:"Dec 22, 2017", cat:"Lean & Process", mins:6,
+ excerpt:"Decision support has the same wastes as any production line: waiting, overproduction, and inventory nobody uses. Lean thinking applied to BI — build the thinnest useful thing, then iterate.",
+ orig:"https://stefdeblois.github.io/posts/2017-12-22-how-to-develop-lean-decision-support-systems.html",
+ body:'<p>Lean thinking started on factory floors, but its central question travels well: <em>what here is waste?</em> Applied to decision support systems — the dashboards, reports, and warehouses that feed decisions — the wastes are easy to spot once you look.</p>'
+ +'<h2>The wastes of BI</h2>'
+ +'<ul><li><strong>Overproduction:</strong> reports nobody opens, columns nobody queries, a warehouse built for hypothetical requirements.</li>'
+ +'<li><strong>Waiting:</strong> users idle while requirements travel through layers of intermediaries — the telephone game between developer and decision-maker.</li>'
+ +'<li><strong>Inventory:</strong> backlogs of unvalidated requirements and half-finished models, aging badly.</li>'
+ +'<li><strong>Rework:</strong> transformations rebuilt because the specification was a spreadsheet that drifted from the code on day one.</li></ul>'
+ +'<h2>The lean counter-moves</h2>'
+ +'<p>Build the thinnest end-to-end slice that supports one real decision, put it in front of its user, and iterate in short releases. Replace document hand-offs with direct conversation and automated tests. Pull work from a visible backlog, ranked by value with the users, only far enough ahead to keep the team fed. Automate the repetitive machinery — code generation, deployment, checks — so human effort goes to judgment, not transcription.</p>'
+ +'<p>Above all, measure the system by decisions improved, not artifacts produced. A decision support system that supports no decisions is inventory, however elegant its schema.</p>'
+ +'<div class="note2026"><b>2026 note</b>Self-serve analytics and AI copilots shortened the loop further — a user can prototype a view in minutes. That makes the lean discipline more important, not less: fast iteration on the wrong decision is still waste, just quicker.</div>'
+},
+{
+ id:"install-pyspark", title:"Install PySpark on Mac — 2026 Edition", date:"2017-11-25", dateLabel:"Nov 25, 2017 · Rewritten 2026", cat:"PySpark & Code", mins:5, rewritten:true,
+ excerpt:"The 2017 guide — Java 8, Python 2.7, Spark 2.2 — is fully rewritten: Java 17, Python 3.12, Spark via pip, running in minutes on Apple Silicon or Intel.",
+ orig:"https://stefdeblois.github.io/posts/2017-11-25-install-pyspark-on-mac.html",
+ body:'<p>The original 2017 version of this guide installed Java JDK 8, Anaconda with Python 2.7, and Spark 2.2 by hand-editing a <code>bash_profile</code>. Every one of those versions is long past end-of-life, so this guide has been rewritten from scratch. The good news: it is now a five-minute job.</p>'
+ +'<h2>1. Install Java 17 (or 21)</h2><p>Spark 3.5 and Spark 4 run on Java 17/21 — Java 8 no longer works. With Homebrew:</p>'
+ +'<pre><code>brew install openjdk@17\necho \'export JAVA_HOME=$(/usr/libexec/java_home -v 17)\' &gt;&gt; ~/.zshrc\njava -version   # should report 17.x</code></pre>'
+ +'<h2>2. Install Python 3.11+</h2><p>Python 2 is gone; current PySpark needs Python 3.9 or newer, and 3.12 is a good default. Use a virtual environment so Spark never fights your other projects:</p>'
+ +'<pre><code>brew install python@3.12\npython3.12 -m venv ~/venvs/spark\nsource ~/venvs/spark/bin/activate</code></pre>'
+ +'<h2>3. Install PySpark with pip</h2><p>No more downloading tarballs and setting <code>SPARK_HOME</code> by hand — pip installs Spark, PySpark, and the launcher together:</p>'
+ +'<pre><code>pip install pyspark jupyter pandas</code></pre>'
+ +'<h2>4. Verify</h2>'
+ +'<pre><code>python -c "from pyspark.sql import SparkSession; \\\n  s = SparkSession.builder.getOrCreate(); \\\n  print(s.range(3).toDF(\'n\').collect())"\n# [Row(n=0), Row(n=1), Row(n=2)]</code></pre>'
+ +'<p>Or start Jupyter with <code>jupyter lab</code> and create the session in your first cell. That replaces the old <code>PYSPARK_DRIVER_PYTHON</code> environment-variable dance entirely.</p>'
+ +'<h2>What changed since 2017</h2>'
+ +'<ul><li>Java 8 → <strong>Java 17/21</strong> (Java 9\u2019s incompatibility is ancient history; 8 is now the unsupported one).</li>'
+ +'<li>Python 2.7 / Anaconda2 → <strong>Python 3.12</strong> in a plain venv (or uv, if you prefer).</li>'
+ +'<li>Spark 2.2 tarball + <code>SPARK_HOME</code> → <strong>Spark 3.5 / 4.x via pip</strong>.</li>'
+ +'<li><code>bash_profile</code> → <code>~/.zshrc</code>, the default shell since macOS Catalina.</li></ul>'
+},
+{
+ id:"lean-data-engineering", title:"Lean Data Engineering", date:"2017-01-02", dateLabel:"Jan 2, 2017", cat:"Lean & Process", mins:7,
+ excerpt:"Eliminating waste by documenting just enough and coding more: data flow diagrams, business models, and test-driven ETL — where the tests are the documentation.",
+ orig:"https://stefdeblois.github.io/posts/2017-01-02-lean-data-engineering.html",
+ body:'<p>Through all my years developing data engineering systems, I have created many types of artifacts to design and document the delivered software — with very variable levels of usefulness and success.</p>'
+ +'<p>If you do Agile or Lean BI, many well-known documents just do not work. When real life happens, Gantt charts go obsolete in a matter of hours. Source-to-target spreadsheets face the same fate: they cannot keep up with the real code at all.</p>'
+ +'<p>The primary goal of any documentation is to become a communication tool between architects, end-users, and developers. To meet that goal — and stay up to date — documentation has to be an integrated part of the development workflow. The deliverables that survive are these:</p>'
+ +'<h2>A data flow diagram</h2><p>Your main repositories and flows, usually based on a well-defined pattern like the Lambda Architecture. One context-level diagram supports communication with everyone involved in servers, databases, pipelines, and tools. Explode it into sub-diagrams only if useful — do not go too far with details.</p>'
+ +'<h2>A business model</h2><p>The main entities and their relationships, kept at the end-user level. You do not need attributes to drive very useful discussions about the business. Add attributes and it evolves into a dimensional model — still a communication tool rather than a physical one. End-users should not be concerned with the final physical format of their data.</p>'
+ +'<h2>Test-driven ETL</h2><p>You still need transformation documentation — so make the tests do it. Create real-life tests executed by your framework; the tests become the documentation <em>and</em> run directly, without re-coding. They cannot go obsolete because they drive development, and they protect you when refactoring. I usually write them in a mix of Gherkin (Given, When, Then) and table format, with a Python test framework.</p>'
+ +'<h2>A kanban workflow</h2><p>Fill the backlog with data stories, rank a few by value and feasibility with your end-users — just enough to get rolling — and let prototyping turn obscure requirements into automated tests.</p>'
+ +'<h2>Automation as poka-yoke</h2><p>Finally: working software is the deliverable that matters, and an automation tool is the lean force-multiplier. Drive ETL processes, DBA tasks, and deployments from metadata; the generated code is efficient, robust, and easy to regenerate. Automation is a poka-yoke against human error — and it frees your time for more important work.</p>'
+ +'<div class="note2026"><b>2026 note</b>This essay is the blog\u2019s thesis, and the industry largely came around: dbt tests, data contracts, and CI pipelines are test-driven ETL with better branding. The part still under-practiced is the first one — documenting <em>just enough</em>. The diagram count on most projects has gone up since 2017, not down.</div>'
+},
+{
+ id:"agility", title:"Data Systems Agility", date:"2016-12-02", dateLabel:"Dec 2, 2016", cat:"Architecture", mins:5,
+ excerpt:"Agility in data systems is not stand-ups and sticky notes. It is an architecture that lets you change your mind: immutable raw data, recomputable everything, disposable presentation.",
+ orig:"https://stefdeblois.github.io/posts/2016-12-02-data-systems-agility.html",
+ body:'<p>Every data team claims to be agile. Few data <em>systems</em> are. The difference is architectural: a system is agile when changing a business rule means changing code and re-running — not performing surgery on years of incrementally mutated tables.</p>'
+ +'<h2>Three properties of an agile data system</h2>'
+ +'<ul><li><strong>Immutable inputs.</strong> Raw data is kept forever, untransformed. Every decision applied to it lives in code, where it can be reviewed, tested, and changed.</li>'
+ +'<li><strong>Recomputable outputs.</strong> Any table can be rebuilt from the raw data by re-running the pipeline. Bugs become embarrassments, not disasters.</li>'
+ +'<li><strong>Disposable presentation.</strong> Serving tables are the last step, shaped for today\u2019s questions. When the questions change, rebuild them — the integrated data underneath does not care.</li></ul>'
+ +'<p>With those three properties, the process ceremonies become easy: short iterations work because each iteration can actually ship; prototyping works because a prototype can be promoted or discarded without corrupting history; and saying “we were wrong, let\u2019s redo it” costs an afternoon instead of a quarter.</p>'
+ +'<blockquote>Agility is not how fast you type. It is how cheaply you can change your mind.</blockquote>'
+ +'<div class="note2026"><b>2026 note</b>Lakehouse storage and cheap compute turned this from a discipline into a default — full recomputation is now often cheaper than clever incremental logic. The remaining agility bottleneck is organizational: approval chains and hand-offs, not technology.</div>'
+},
+{
+ id:"dirty-data", title:"Dirty Data Modeling", date:"2016-11-14", dateLabel:"Nov 14, 2016", cat:"Modeling", mins:6,
+ excerpt:"Real data arrives late, duplicated, contradictory, and missing. A model that assumes clean inputs will break politely and often — model for the dirt instead.",
+ orig:"https://stefdeblois.github.io/posts/2016-11-14-dirty-data-modeling.html",
+ body:'<p>Textbook data models describe a tidy world: every customer has one address, every order a valid product, every event a timestamp. Then the first real extract arrives — duplicates, free-text dates, the same person spelled four ways — and the tidy model meets reality.</p>'
+ +'<h2>Model the dirt, do not wish it away</h2>'
+ +'<ul><li><strong>Keep what you received.</strong> The raw layer stores the dirt exactly as it landed. Cleaning is a transformation, and transformations belong in code — reversible, testable code.</li>'
+ +'<li><strong>Separate fact from interpretation.</strong> “The source said X” is a fact. “X means customer 123” is an interpretation that can change. Store them in different places.</li>'
+ +'<li><strong>Expect contradiction.</strong> Two sources will disagree. A model with room for competing assertions — with provenance and timestamps — survives; a model that forces one winner at load time loses information you will want later.</li>'
+ +'<li><strong>Quarantine, do not reject.</strong> Rows that fail checks go to a visible quarantine with reasons, not to the void. Dirty data is often the most interesting data.</li></ul>'
+ +'<p>The goal is not a dirty warehouse. It is a clean one whose cleanliness is <em>earned</em> — every rule explicit, every exception accounted for, every original preserved for the day a rule turns out to be wrong.</p>'
+ +'<div class="note2026"><b>2026 note</b>Data quality tooling has industrialized the checks — expectations, anomaly detection, observability dashboards. The modeling point stands apart from tooling: tools detect dirt; only the model decides where dirt is allowed to live without poisoning everything downstream.</div>'
+},
+{
+ id:"lambda", title:"The Lambda Architecture — Speed and Agility", date:"2016-10-06", dateLabel:"Oct 6, 2016", cat:"Architecture", mins:8,
+ excerpt:"Replace fragile incremental loads with recomputation from an immutable master dataset. Batch for correctness, speed for freshness, serving to merge the two.",
+ orig:"https://stefdeblois.github.io/posts/2016-10-06-the-lambda-architecture.html",
+ body:'<p>Experienced data architects have been trained to think incrementally: complex models and incremental load processes, built to work around the storage and speed limits of our databases and ETL tools. Those patterns get complicated fast — expiration timestamps on every row, active/expired flags, expensive updates and deletes.</p>'
+ +'<p>With massively parallel databases and in-memory processing, we have reached an era where we can build architectures closer to the foundational nature of data. In <em>Big Data</em>, Nathan Marz described the <strong>Lambda Architecture</strong>: replace complex incremental processes with processes that re-create the end-user tables by reading <em>all</em> the data, every time. Coding errors are fixed by changing the code and re-running. Business rules evolve the same way. The processes only insert — no updates, no deletes.</p>'
+ +'<h2>The pieces</h2>'
+ +'<ul><li><strong>Staging (PSA).</strong> Data stored as-is, permanently, untransformed — the key to the whole design. Transform on the way in and you have baked human decisions into your only copy.</li>'
+ +'<li><strong>Master dataset.</strong> Integrated from staging with a temporal, immutable model — data vault, fact-based, or similar — and designed so it can be fully re-created by deleting it and re-running.</li>'
+ +'<li><strong>Batch layer.</strong> Reads all the master data and recomputes the serving tables completely, often via a light “just-in-time” warehouse that exists only for the duration of the run.</li>'
+ +'<li><strong>Speed layer.</strong> Processes recent data in real time to fill the gap while the batch runs. Less rich than batch data, but fresh — and replaced by the next batch run.</li>'
+ +'<li><strong>Serving layer.</strong> Merges batch and speed views into one simple interface for end-users.</li></ul>'
+ +'<p>The conclusion I drew then: Lambda is a powerful simplification for large-scale systems, and — less obviously — for small warehouses too, where it removes most of the development and maintenance pain.</p>'
+ +'<div class="note2026"><b>2026 note</b>History\u2019s verdict is in: maintaining two code paths (batch + speed) was Lambda\u2019s real cost, and the Kappa/streaming-first critique — plus lakehouse engines that made batch fast enough — absorbed most of it. What survives everywhere is the foundation this essay pairs with Lambda: the immutable, permanent staging area. Recompute-from-raw is now simply how modern platforms work.</div>'
+},
+{
+ id:"psa", title:"Why You Need a PSA in Your Data Architecture", date:"2016-09-29", dateLabel:"Sep 29, 2016", cat:"Architecture", mins:4,
+ excerpt:"The Persistent Staging Area keeps raw data forever, exactly as received. Every transformation downstream is a human decision — and human decisions can be wrong. The PSA is how you recover.",
+ orig:"https://stefdeblois.github.io/posts/2016-09-29-why-you-need-a-psa-in-your-data-architecture.html",
+ body:'<p>In my data systems I usually create a <strong>Persistent Staging Area (PSA)</strong>: a layer that receives raw, untransformed data, keeps all of it — all history — in the format it arrived (zip, JSON, CSV, whatever), forever.</p>'
+ +'<p>That first layer is crucial, because anything you generate from it implies human decisions that transform the data — and those decisions can (will) be wrong, and will need to be changed. The PSA is the key to an agile data workflow where prototyping and experiments are possible. No matter how badly you transform your data, you can fix the transformation code and re-run.</p>'
+ +'<p>Cheap storage and fast tools (HDFS and Spark then; object storage and lakehouse engines now) let us move away from the physical warehouse loaded incrementally, toward <em>just-in-time</em> data warehouses: integrate the data, generate the serving tables — flat, dimensional — and then, if you like, delete the warehouse and rebuild it tomorrow. You can even prototype the design of the warehouse itself.</p>'
+ +'<p>The PSA also feeds the Lambda Architecture\u2019s master dataset, as defined by Nathan Marz. I was inspired to write this after Tom Breur\u2019s “Do you feel torn (too)?”, on keeping a pristine version of our business facts combined with a fast, agile way of presenting them. Be responsive enough, and end-users stop demanding raw access and building silos of alternate realities.</p>'
+ +'<blockquote>Below, in the original post: humanity\u2019s PSA — the Svalbard Seed Vault. Keep the originals untouched, and you can always grow the garden again.</blockquote>'
+ +'<div class="note2026"><b>2026 note</b>The PSA won. It is now called the raw/bronze layer, the landing zone, or simply “the lake” — and nobody serious deletes source data anymore. The argument worth repeating in 2026 is the second half: a PSA only pays off if everything downstream is genuinely rebuildable. An archive feeding hand-patched tables is a museum, not an architecture.</div>'
+},
+{
+ id:"history-modeling", title:"A Short History of Data Modeling", date:"2016-09-18", dateLabel:"Sep 18, 2016", cat:"Modeling", mins:3,
+ excerpt:"From DATA lines in BASIC to cloud-scale NoSQL: each era\u2019s modeling method was the best answer to its hardware. One truth survived every era — understand the business, and draw the model.",
+ orig:"https://stefdeblois.github.io/posts/2016-09-18-short-history-data-modeling.html",
+ body:'<p>I discovered computers in the 80s, when I was around twelve years old. It has been an amazing ride through the evolutions of information computing — from those early <code>DATA</code> lines hard-coded in BASIC to today\u2019s Big Data and NoSQL solutions, often hosted in the cloud.</p>'
+ +'<p>Fueled by improvements in hardware and software, data modeling and information management methodologies provided the best possible solutions for each era. First, removing redundancies by <strong>normalizing</strong> our models for transactional processing. Then, reducing joins by <strong>denormalizing</strong> for reporting. Then, increasing flexibility and agility by <strong>hyper-normalizing</strong> our integration models. Now, transforming our craft to handle larger and larger volumes, faster, with Big Data ideas and technologies.</p>'
+ +'<p>Despite all those changes, a foundational truth exists: you have to understand the business you are supporting. In information management, a good understanding of the business starts with a data model. The model supports your development process and facilitates the evolution of your solutions as a communication tool.</p>'
+ +'<blockquote>Business-readable data models still play an important role today. They are not going away.</blockquote>'
+ +'<div class="note2026"><b>2026 note</b>Add one more era to the list: models as machine-readable semantics — the ontologies, knowledge graphs, and semantic layers now built so AI systems can understand the business too. The audience for the model grew; the foundational truth did not change.</div>'
+}
+];
+var RESOURCES = [
+ ["Online Python","Run Python in the browser","https://www.online-python.com"],
+ ["Swagger Editor","Edit OpenAPI / YAML specs","https://editor.swagger.io"],
+ ["JSON Viewer","Format and inspect JSON","https://jsonformatter.org"],
+ ["Online Text Compare","Diff two blocks of text","https://onlinetextcompare.com"],
+ ["Regex Editor","Build and test regular expressions","https://regex101.com"],
+ ["Graphviz Online","Render DOT diagrams","https://dreampuf.github.io/GraphvizOnline"],
+ ["WebGraphviz","Another Graphviz scratchpad","https://www.webgraphviz.com"],
+ ["Sketchviz","Hand-drawn style diagrams","https://sketchviz.com"],
+ ["Excalidraw","Whiteboard sketching","https://excalidraw.com"],
+ ["Parquet Reader","Inspect Parquet files","https://parquetreader.com"],
+ ["ASCII Table","Reference table of ASCII codes","https://www.asciitable.com"],
+ ["Symbol","Copy symbols and characters","https://symbl.cc"],
+ ["Bullet Points","Bullet and list symbols","https://bulletpointsymbol.com"]
+];
+
+var state = { cat:"All", q:"", current:null };
+var listEl = document.getElementById("list");
+var chipsEl = document.getElementById("chips");
+
+CATS.forEach(function(c){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = c;
+  b.setAttribute("aria-pressed", c==="All" ? "true" : "false");
+  b.addEventListener("click", function(){
+    state.cat = c;
+    chipsEl.querySelectorAll(".chip").forEach(function(x){ x.setAttribute("aria-pressed", x.textContent===c ? "true":"false"); });
+    renderList();
+  });
+  chipsEl.appendChild(b);
+});
+
+function fmtDate(iso){ return iso; }
+function renderList(){
+  var q = state.q.trim().toLowerCase();
+  var items = POSTS.filter(function(p){
+    var okCat = state.cat==="All" || p.cat===state.cat;
+    var okQ = !q || (p.title+" "+p.excerpt+" "+p.cat).toLowerCase().indexOf(q) > -1;
+    return okCat && okQ;
+  });
+  listEl.innerHTML = "";
+  items.forEach(function(p){
+    var row = document.createElement("button");
+    row.type = "button"; row.className = "row"; row.setAttribute("role","listitem");
+    row.innerHTML = '<span class="date">'+p.dateLabel.split("·")[0].trim()+'</span>'
+      + '<span><h3></h3><p></p></span>'
+      + '<span class="meta"><span class="tag">'+p.cat+'</span>'
+      + (p.rewritten ? '<span class="badge-new">Rewritten 2026</span>' : '')
+      + '<span class="readtime">'+p.mins+' min</span></span>';
+    row.querySelector("h3").textContent = p.title;
+    row.querySelector("p").textContent = p.excerpt;
+    row.addEventListener("click", function(){ openPost(p.id); });
+    listEl.appendChild(row);
+  });
+  document.getElementById("emptyState").hidden = items.length > 0;
+  document.getElementById("countLine").textContent = items.length + (items.length===1 ? " essay" : " essays") + (state.cat!=="All" ? " · " + state.cat : "") + (q ? " · matching \u201C" + state.q + "\u201D" : "");
+}
+document.getElementById("search").addEventListener("input", function(e){ state.q = e.target.value; renderList(); });
+
+var resGrid = document.getElementById("resGrid");
+RESOURCES.forEach(function(r){
+  var a = document.createElement("a");
+  a.className = "res"; a.href = r[2]; a.target = "_blank"; a.rel = "noopener";
+  a.innerHTML = "<b></b><span></span>";
+  a.querySelector("b").textContent = r[0];
+  a.querySelector("span").textContent = r[1];
+  resGrid.appendChild(a);
+});
+
+function openPost(id){
+  var idx = POSTS.findIndex(function(p){ return p.id===id; });
+  if(idx < 0) return;
+  var p = POSTS[idx];
+  state.current = id;
+  document.getElementById("pKicker").innerHTML = '<span class="tag">'+p.cat+'</span>' + (p.rewritten ? '<span class="badge-new">Fully rewritten for 2026</span>' : '<span class="badge-new" style="background:var(--accent-soft);color:var(--accent-ink)">Polished reissue</span>');
+  document.getElementById("pTitle").textContent = p.title;
+  document.getElementById("pMeta").textContent = p.dateLabel + " · " + p.mins + " min read · Stéphane Deblois";
+  document.getElementById("pBody").innerHTML = p.body;
+  document.getElementById("pOrig").innerHTML = 'Original version: <a href="'+p.orig+'" target="_blank" rel="noopener">read it on stefdeblois.github.io</a>';
+  var prev = POSTS[idx-1], next = POSTS[idx+1];
+  var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn");
+  prevBtn.disabled = !prev; nextBtn.disabled = !next;
+  document.getElementById("prevTitle").textContent = prev ? prev.title : "—";
+  document.getElementById("nextTitle").textContent = next ? next.title : "—";
+  prevBtn.onclick = prev ? function(){ openPost(prev.id); } : null;
+  nextBtn.onclick = next ? function(){ openPost(next.id); } : null;
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("articleView").style.display = "block";
+  window.scrollTo({top:0});
+}
+function showHome(){
+  document.getElementById("articleView").style.display = "none";
+  document.getElementById("homeView").style.display = "block";
+  state.current = null;
+}
+document.getElementById("backBtn").addEventListener("click", showHome);
+document.getElementById("brandHome").addEventListener("click", function(e){ e.preventDefault(); showHome(); window.scrollTo({top:0}); });
+document.getElementById("featuredCard").addEventListener("click", function(){ openPost("checklist"); });
+document.querySelectorAll("[data-nav]").forEach(function(a){
+  a.addEventListener("click", function(){ showHome(); });
+});
+renderList();
+</script>
+</body>
+</html>
